@@ -83,8 +83,9 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
     	}
 
     	size++;
-    	//add method balance in this place
+    	balance();
     	return true;
+  
     }
     
     @Override 
@@ -160,7 +161,7 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
 
     	}
     	size--;
-    	//add method balance in this place
+    	balance();
     	return true;
     }
     
@@ -250,7 +251,66 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
     }
     
     
-    	
+    	//helper method
+
+private void balance() {
+    root = balanceRec(root);
+}
+
+private BSTNode<K, T> balanceRec(BSTNode<K, T> p) {
+    if (p == null)
+        return null;
+
+    p.left = balanceRec(p.left);
+    p.right = balanceRec(p.right);
+
+    int balanceFactor = heightRec(p.left) - heightRec(p.right);
+
+    // Left Heavy
+    if (balanceFactor > 1) {
+
+        // Left-Right case
+        if (heightRec(p.left.left) < heightRec(p.left.right))
+            p.left = rotateLeft(p.left);
+
+        // Left-Left case
+        return rotateRight(p);
+    }
+
+    // Right Heavy
+    if (balanceFactor < -1) {
+
+        // Right-Left case
+        if (heightRec(p.right.right) < heightRec(p.right.left))
+            p.right = rotateRight(p.right);
+
+        // Right-Right case
+        return rotateLeft(p);
+    }
+
+    return p;
+}
+
+private BSTNode<K, T> rotateRight(BSTNode<K, T> y) {
+    BSTNode<K, T> x = y.left;
+    BSTNode<K, T> temp = x.right;
+
+    x.right = y;
+    y.left = temp;
+
+    return x;
+}
+
+private BSTNode<K, T> rotateLeft(BSTNode<K, T> x) {
+    BSTNode<K, T> y = x.right;
+    BSTNode<K, T> temp = y.left;
+
+    y.left = x;
+    x.right = temp;
+
+    return y;
+}
+
     	
     }
     
