@@ -176,11 +176,11 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
         if (p == null)
             return;
 
-        inOrder(p.left, result);
+        inOrderRec(p.left, result);
 
         result.insert(p.data);
 
-        inOrder(p.right, result);
+        inOrderRec(p.right, result);
     }
     
     @Override
@@ -197,13 +197,13 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
     	        return;
 
     	  if (p.key.compareTo(low) > 0)
-    	        rangeSearch(p.left, low, high, result);
+    	        rangeSearchRec(p.left, low, high, result);
 
     	  if (p.key.compareTo(low) >= 0 && p.key.compareTo(high) <= 0)
     	        result.insert(p.data);
 
     	  if (p.key.compareTo(high) < 0)
-    	        rangeSearch(p.right, low, high, result);
+    	        rangeSearchRec(p.right, low, high, result);
     		
     }
     
