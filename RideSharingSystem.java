@@ -1,5 +1,3 @@
-package phase2;
-
 import java.io.*;
 import java.nio.file.*;
 import java.time.*;
