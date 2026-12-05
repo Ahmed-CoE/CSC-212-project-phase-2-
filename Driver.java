@@ -37,7 +37,7 @@ public class Driver extends Person implements IDriver{
 		    return true;
 		}
 
-	}
+
 	
 	@Override
 	public String getVehiclePlate() {
