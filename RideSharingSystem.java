@@ -58,7 +58,9 @@ public  class RideSharingSystem implements IRideSharingSystem {
 		} catch (IOException exception) {
 			return loaded;
 		}
-
+		((BST<Integer, IRide>) ridesById).balance();
+		((BST<String, IBST<Integer, IRide>>) ridesByPickupLocation).balance();
+		((BST<IDateTime, IBST<Integer, IRide>>) ridesByPickupTime).balance();
 		return loaded;
 	}
 
@@ -368,7 +370,9 @@ public int loadRidersFromCSV(String ridersFilePath) {
     catch (IOException exception) {
         return loaded;
     }
-
+	 ((BST<Integer, IRider>) ridersById).balance();
+    ((BST<String, IBST<Integer, IRider>>) ridersByName).balance();
+    ((BST<String, IBST<Integer, IRider>>) ridersByHomeCity).balance();
     return loaded;
 }
 
@@ -579,6 +583,7 @@ void removeRiderFromGroup(
 
         group.removeKey(riderId);
 
+	}
         if (group.empty()) {
             index.removeKey(key);
         }
@@ -614,7 +619,9 @@ void removeRiderFromGroup(
 	    } catch (IOException e) {
 	        return -1;
 	    }
-
+  			((BST<Integer, IDriver>) driversById).balance();
+		    ((BST<String, IDriver>) driversByPlate).balance();
+		    ((BST<VehicleType, IBST<Integer, IDriver>>) driversByVehicleType).balance();
 	    return count;
 	}
 	
@@ -836,7 +843,7 @@ void removeRiderFromGroup(
 	        default:
 	            return 0;
 	    }
-	}
+	
 	
 	
 	
