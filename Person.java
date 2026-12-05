@@ -5,7 +5,7 @@ public abstract class Person implements IPerson {
 	private int id;
 	private String name;
 	private String phoneNumber;
-	private IBst <ITimeSlot , IRide > schedule;
+	private IBST <ITimeSlot , IRide > schedule;
 	
 	protected Person(int id, String name, String phoneNumber) {
 		this.id = id;
