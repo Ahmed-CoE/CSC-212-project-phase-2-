@@ -4,20 +4,12 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.Scanner;
 
-/**
- * Command-line interface of the Ride-Sharing System (Phase 2).
- * All input and output of the program is done here; RideSharingSystem prints nothing.
- *
- * Usage: java Main [ridersFile driversFile ridesFile] [--no-balance]
- *   --no-balance : do not balance the indexes after loading (shows the real
- *                  tree shapes needed in question 3 of the report).
- */
+
 public class Main {
 
 	private static final Scanner input = new Scanner(System.in);
 	private static final RideSharingSystem system = new RideSharingSystem();
 
-	// Date/times are typed as MM/DD/YYYY HH:MM.
 	private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("MM/dd/uuuu HH:mm")
 			.withResolverStyle(ResolverStyle.STRICT);
 
@@ -27,22 +19,12 @@ public class Main {
 		String driversFile = "drivers_30.csv";
 		String ridesFile = "rides_40.csv";
 
-		// Separate the optional flag from the three optional file names.
-		String[] files = new String[3];
-		int count = 0;
-		for (int i = 0; i < args.length; i++) {
-			if (args[i].equals("--no-balance"))
-				RideSharingSystem.balanceAfterLoad = false;
-			else if (count < 3)
-				files[count++] = args[i];
-		}
-		if (count == 3) {
-			ridersFile = files[0];
-			driversFile = files[1];
-			ridesFile = files[2];
+		if (args.length == 3) {
+			ridersFile = args[0];
+			driversFile = args[1];
+			ridesFile = args[2];
 		}
 
-		// The files are loaded in this order: rides need the riders and the drivers.
 		System.out.println("Riders loaded: " + loadedText(system.loadRidersFromCSV(ridersFile)));
 		System.out.println("Drivers loaded: " + loadedText(system.loadDriversFromCSV(driversFile)));
 		System.out.println("Rides loaded: " + loadedText(system.loadRidesFromCSV(ridesFile)));
@@ -56,12 +38,12 @@ public class Main {
 				handle(choice);
 			}
 		} catch (java.util.NoSuchElementException e) {
-			// The input ended (for example, a piped test): leave quietly.
+
 		}
 		System.out.println("Goodbye.");
 	}
 
-	// ------------------------------------------------------------------ menu
+	//  menu
 
 	private static void printMenu() {
 		System.out.println();
@@ -80,7 +62,7 @@ public class Main {
 		System.out.println("0. Exit the program.");
 	}
 
-	// Runs the option the user chose.
+	//  user chose.
 	private static void handle(int choice) {
 		switch (choice) {
 		case 1:
@@ -126,9 +108,9 @@ public class Main {
 		}
 	}
 
-	// ---------------------------------------------------------------- options
+	//  options
 
-	// Option 2: search by ID and show how many nodes the search visited.
+	
 	private static void searchRiderById() {
 		int id = readInt("Rider ID: ");
 		IRider rider = system.searchRiderById(id);
@@ -141,7 +123,6 @@ public class Main {
 		System.out.println("Number of key comparisons: " + system.nbKeyCompRiderById(id));
 	}
 
-	// Option 5: the schedule of a rider or a driver, in time order.
 	private static void showSchedule() {
 		String who = readLine("Rider or driver (R/D): ").trim().toUpperCase();
 		int id = readInt("ID: ");
@@ -163,7 +144,6 @@ public class Main {
 		printList(person.getSchedule().inOrder());
 	}
 
-	// Option 6: size, height and smallest possible height of the nine indexes.
 	private static void showIndexStatistics() {
 		System.out.printf("%-26s %6s %8s %10s%n", "Index", "Size", "Height", "Smallest");
 		for (IndexName index : IndexName.values()) {
@@ -172,10 +152,9 @@ public class Main {
 		}
 	}
 
-	// Smallest possible height of a binary tree with n nodes: ceil(log2(n + 1)).
 	private static int smallestHeight(int n) {
 		int height = 0;
-		long capacity = 0; // most nodes a tree of this height can hold: 2^height - 1
+		long capacity = 0; 
 		while (capacity < n) {
 			height++;
 			capacity = 2 * capacity + 1;
@@ -183,7 +162,6 @@ public class Main {
 		return height;
 	}
 
-	// Option 7: add a rider.
 	private static void addRider() {
 		int id = readInt("Rider ID: ");
 		String name = readLine("Full name: ");
@@ -202,21 +180,19 @@ public class Main {
 		}
 	}
 
-	// Option 8: rides whose pickup time is between two date/times.
 	private static void rangeOfRides() {
 		IDateTime from = readDateTime("From (MM/DD/YYYY HH:MM): ");
 		IDateTime to = readDateTime("To (MM/DD/YYYY HH:MM): ");
 		printList(system.searchRidesByPickupTimeRange(from, to));
 	}
 
-	// Option 9: drivers of a vehicle type with no ride overlapping a time slot.
-	private static void availableDrivers() {
+
+		private static void availableDrivers() {
 		VehicleType type = readVehicleType();
 		ITimeSlot slot = readTimeSlot();
 		printList(system.findAvailableDrivers(slot, type));
 	}
 
-	// Option 10: add a private or a shared ride.
 	private static void addRide() {
 		String kind = readLine("Private or shared ride (P/S): ").trim().toUpperCase();
 		if (!kind.equals("P") && !kind.equals("S")) {
@@ -244,7 +220,6 @@ public class Main {
 			System.out.println("Ride added successfully. Ride ID: " + rideId);
 	}
 
-	// Option 11: cancel a ride.
 	private static void cancelRide() {
 		int id = readInt("Ride ID: ");
 		if (system.cancelRide(id))
@@ -253,7 +228,6 @@ public class Main {
 			System.out.println("Failed: there is no ride with this ID.");
 	}
 
-	// Option 12: remove a rider and their rides.
 	private static void removeRider() {
 		int id = readInt("Rider ID: ");
 		if (system.removeRider(id))
@@ -262,7 +236,7 @@ public class Main {
 			System.out.println("Failed: there is no rider with this ID.");
 	}
 
-	// ---------------------------------------------------------------- output
+	//  output
 
 	private static String loadedText(int loaded) {
 		if (loaded == -1)
@@ -270,7 +244,7 @@ public class Main {
 		return String.valueOf(loaded);
 	}
 
-	// Prints a list one element per line, or a "no results" message.
+	
 	private static <T> void printList(LinkedList<T> list) {
 		if (list.empty()) {
 			System.out.println("No results.");
@@ -286,7 +260,6 @@ public class Main {
 		}
 	}
 
-	// One-line description of an element (riders and drivers show all their fields).
 	private static String describe(Object element) {
 		if (element instanceof IRider) {
 			IRider r = (IRider) element;
@@ -301,7 +274,7 @@ public class Main {
 		return element.toString();
 	}
 
-	// ----------------------------------------------------------------- input
+
 
 	private static String readLine(String prompt) {
 		System.out.print(prompt);
@@ -320,7 +293,6 @@ public class Main {
 		}
 	}
 
-	// Reads rider IDs separated by spaces; asks again if one is not a number.
 	private static int[] readIntArray(String prompt) {
 		while (true) {
 			String[] parts = readLine(prompt).split("\\s+");
@@ -341,7 +313,6 @@ public class Main {
 		}
 	}
 
-	// Asks until the user types a valid MM/DD/YYYY HH:MM date/time.
 	private static IDateTime readDateTime(String prompt) {
 		while (true) {
 			String text = readLine(prompt);
@@ -354,7 +325,6 @@ public class Main {
 		}
 	}
 
-	// Asks for a start and an end until the start is before the end.
 	private static ITimeSlot readTimeSlot() {
 		while (true) {
 			IDateTime start = readDateTime("Start (MM/DD/YYYY HH:MM): ");
@@ -367,7 +337,6 @@ public class Main {
 		}
 	}
 
-	// Asks until the user types one of the vehicle types.
 	private static VehicleType readVehicleType() {
 		while (true) {
 			String text = readLine("Vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
