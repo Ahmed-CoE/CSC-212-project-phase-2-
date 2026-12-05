@@ -83,7 +83,6 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
     	}
 
     	size++;
-    	balance();
     	return true;
   
     }
@@ -161,7 +160,6 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
 
     	}
     	size--;
-    	balance();
     	return true;
     }
     
@@ -251,67 +249,61 @@ public class BST <K extends Comparable<K>, T> implements IBST<K, T>{
     }
     
     
-    	//helper method
+	public void balance() {
+	    BSTNode<K, T> old = root;
+	    root = null;
+	    rebuild(old);          // re-insert every key into a new AVL tree
+	    current = root;        // size does not change
+	}
 
-private void balance() {
-    root = balanceRec(root);
-}
+	// In-order walk over the old tree.
+	private void rebuild(BSTNode<K, T> p) {
+	    if (p == null)
+	        return;
+	    rebuild(p.left);
+	    root = avlInsert(root, p.key, p.data);
+	    rebuild(p.right);
+	}
 
-private BSTNode<K, T> balanceRec(BSTNode<K, T> p) {
-    if (p == null)
-        return null;
+	// Normal BST insert, then fixes the balance on the way back up.
+	private BSTNode<K, T> avlInsert(BSTNode<K, T> p, K key, T data) {
+	    if (p == null)
+	        return new BSTNode<>(key, data);
 
-    p.left = balanceRec(p.left);
-    p.right = balanceRec(p.right);
+	    if (key.compareTo(p.key) < 0)
+	        p.left = avlInsert(p.left, key, data);
+	    else
+	        p.right = avlInsert(p.right, key, data);
 
-    int balanceFactor = heightRec(p.left) - heightRec(p.right);
+	    int bf = heightRec(p.left) - heightRec(p.right);
 
-    // Left Heavy
-    if (balanceFactor > 1) {
+	    if (bf > 1) {                                   // left heavy
+	        if (key.compareTo(p.left.key) > 0)
+	            p.left = rotateLeft(p.left);            // LR case
+	        return rotateRight(p);                      // LL case
+	    }
+	    if (bf < -1) {                                  // right heavy
+	        if (key.compareTo(p.right.key) < 0)
+	            p.right = rotateRight(p.right);         // RL case
+	        return rotateLeft(p);                       // RR case
+	    }
+	    return p;
+	}
 
-        // Left-Right case
-        if (heightRec(p.left.left) < heightRec(p.left.right))
-            p.left = rotateLeft(p.left);
+	private BSTNode<K, T> rotateRight(BSTNode<K, T> y) {
+	    BSTNode<K, T> x = y.left;
+	    y.left = x.right;
+	    x.right = y;
+	    return x;
+	}
 
-        // Left-Left case
-        return rotateRight(p);
-    }
-
-    // Right Heavy
-    if (balanceFactor < -1) {
-
-        // Right-Left case
-        if (heightRec(p.right.right) < heightRec(p.right.left))
-            p.right = rotateRight(p.right);
-
-        // Right-Right case
-        return rotateLeft(p);
-    }
-
-    return p;
-}
-
-private BSTNode<K, T> rotateRight(BSTNode<K, T> y) {
-    BSTNode<K, T> x = y.left;
-    BSTNode<K, T> temp = x.right;
-
-    x.right = y;
-    y.left = temp;
-
-    return x;
-}
-
-private BSTNode<K, T> rotateLeft(BSTNode<K, T> x) {
-    BSTNode<K, T> y = x.right;
-    BSTNode<K, T> temp = y.left;
-
-    y.left = x;
-    x.right = temp;
-
-    return y;
-}
-
-    	
+	private BSTNode<K, T> rotateLeft(BSTNode<K, T> x) {
+	    BSTNode<K, T> y = x.right;
+	    x.right = y.left;
+	    y.left = x;
+	    return y;
+	}
+	
     }
     
     
