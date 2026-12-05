@@ -583,6 +583,264 @@ void removeRiderFromGroup(
             index.removeKey(key);
         }
     }
+
+	public int loadDriversFromCSV(String driversFilePath) {
+	    int count = 0;
+
+	    try (BufferedReader br = new BufferedReader(new FileReader(driversFilePath))) {
+	        String line;
+
+	        while ((line = br.readLine()) != null) {
+	            try {
+	                String[] data = line.split(",");
+
+	                int id = Integer.parseInt(data[0].trim());
+	                String name = data[1].trim();
+	                String phone = data[2].trim();
+	                String plate = data[3].trim();
+	                VehicleType type = VehicleType.valueOf(data[4].trim());
+
+	                IDriver driver = new Driver(id, name, phone, plate, type);
+
+	                if (addDriver(driver)) {
+	                    count++;
+	                }
+
+	            } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+	                // Skip invalid records
+	            }
+	        }
+
+	    } catch (IOException e) {
+	        return -1;
+	    }
+
+	    return count;
+	}
+	
+	
+	public boolean addDriver(IDriver driver) {
+
+	    if (driver == null)
+	        return false;
+
+	    // Check if driver ID already exists
+	    if (driversById.findKey(driver.getId()))
+	        return false;
+
+	    // Check if vehicle plate already exists
+	    if (driversByPlate.findKey(driver.getVehiclePlate()))
+	        return false;
+
+	    // Insert driver into ID index
+	    driversById.insert(driver.getId(), driver);
+
+	    // Insert driver into Plate index
+	    driversByPlate.insert(driver.getVehiclePlate(), driver);
+
+	    // Insert driver into Vehicle Type index
+	    VehicleType type = driver.getVehicleType();
+
+	    if (driversByVehicleType.findKey(type)) {
+
+	        IBST<Integer, IDriver> innerTree =
+	                driversByVehicleType.retrieve();
+
+	        innerTree.insert(driver.getId(), driver);
+
+	    } else {
+
+	        IBST<Integer, IDriver> innerTree = new BST<>();
+
+	        innerTree.insert(driver.getId(), driver);
+
+	        driversByVehicleType.insert(type, innerTree);
+	    }
+
+	    return true;
+	}
+	
+	
+	public IDriver searchDriverById(int driverId) {
+
+	    if (driversById.findKey(driverId)) {
+	        return driversById.retrieve();
+	    }
+
+	    return null;
+	}
+	
+	
+	public LinkedList<IDriver> getAllDrivers() {
+	    return driversById.inOrder();
+	}
+	
+	
+	public boolean removeDriver(int driverId) {
+
+	    // Check if driver exists
+	    if (!driversById.findKey(driverId)) {
+	        return false;
+	    }
+
+	    IDriver driver = driversById.retrieve();
+
+	    // Get all driver's rides
+	    LinkedList<IRide> rides = driver.getSchedule().inOrder();
+
+	    // Cancel all driver's rides
+	    if (!rides.empty()) {
+	        rides.findFirst();
+
+	        while (true) {
+	            int rideId = rides.retrieve().getRideId();
+
+	            cancelRide(rideId);
+
+	            if (rides.last()) {
+	                break;
+	            }
+
+	            rides.findNext();
+	        }
+	    }
+
+	    // Remove driver from ID index
+	    driversById.removeKey(driverId);
+
+	    // Remove driver from Plate index
+	    driversByPlate.removeKey(driver.getVehiclePlate());
+
+	    // Remove driver from Vehicle Type index
+	    VehicleType type = driver.getVehicleType();
+
+	    if (driversByVehicleType.findKey(type)) {
+
+	        IBST<Integer, IDriver> innerTree =
+	                driversByVehicleType.retrieve();
+
+	        innerTree.removeKey(driverId);
+
+	        if (innerTree.empty()) {
+	            driversByVehicleType.removeKey(type);
+	        }
+	    }
+
+	    return true;
+	}
+	
+	
+	public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
+	    LinkedList<IDriver> availableDrivers = new LinkedList<>();
+
+	    if (!driversByVehicleType.findKey(vehicleType)) {
+	        return availableDrivers;
+	    }
+
+	    IBST<Integer, IDriver> innerTree = driversByVehicleType.retrieve();
+	    LinkedList<IDriver> drivers = innerTree.inOrder();
+
+	    if (!drivers.empty()) {
+	        drivers.findFirst();
+
+	        while (true) {
+	            IDriver driver = drivers.retrieve();
+
+	            if (!driver.getSchedule().findKey(timeSlot)) {
+	                availableDrivers.insert(driver);
+	            }
+
+	            if (drivers.last()) {
+	                break;
+	            }
+
+	            drivers.findNext();
+	        }
+	    }
+
+	    return availableDrivers;
+	}
+	
+	
+	public int nbKeyCompRiderById(int riderId) {
+	    return ridersById.nbKeyComp(riderId);
+	}
+	
+	
+	public int indexSize(IndexName index) {
+
+	    switch (index) {
+	        case RIDERS_BY_ID:
+	            return ridersById.size();
+
+	        case RIDERS_BY_NAME:
+	            return ridersByName.size();
+
+	        case RIDERS_BY_HOME_CITY:
+	            return ridersByHomeCity.size();
+
+	        case DRIVERS_BY_ID:
+	            return driversById.size();
+
+	        case DRIVERS_BY_PLATE:
+	            return driversByPlate.size();
+
+	        case DRIVERS_BY_VEHICLE_TYPE:
+	            return driversByVehicleType.size();
+
+	        case RIDES_BY_ID:
+	            return ridesById.size();
+
+	        case RIDES_BY_PICKUP_LOCATION:
+	            return ridesByPickupLocation.size();
+
+	        case RIDES_BY_PICKUP_TIME:
+	            return ridesByPickupTime.size();
+
+	        default:
+	            return 0;
+	    }
+	}
+	
+	
+	public int indexHeight(IndexName index) {
+
+	    switch (index) {
+	        case RIDERS_BY_ID:
+	            return ridersById.height();
+
+	        case RIDERS_BY_NAME:
+	            return ridersByName.height();
+
+	        case RIDERS_BY_HOME_CITY:
+	            return ridersByHomeCity.height();
+
+	        case DRIVERS_BY_ID:
+	            return driversById.height();
+
+	        case DRIVERS_BY_PLATE:
+	            return driversByPlate.height();
+
+	        case DRIVERS_BY_VEHICLE_TYPE:
+	            return driversByVehicleType.height();
+
+	        case RIDES_BY_ID:
+	            return ridesById.height();
+
+	        case RIDES_BY_PICKUP_LOCATION:
+	            return ridesByPickupLocation.height();
+
+	        case RIDES_BY_PICKUP_TIME:
+	            return ridesByPickupTime.height();
+
+	        default:
+	            return 0;
+	    }
+	}
+	
+	
+	
+	
 }
 
 	
