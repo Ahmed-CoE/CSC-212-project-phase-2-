@@ -583,10 +583,10 @@ void removeRiderFromGroup(
 
         group.removeKey(riderId);
 
-	}
+	
         if (group.empty()) {
             index.removeKey(key);
-        }
+        }}
     }
 
 	public int loadDriversFromCSV(String driversFilePath) {
